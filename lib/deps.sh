@@ -49,6 +49,11 @@ deps_detect_gitignore_dirs() {
         [[ -z "$line" ]] && continue
         [[ -d "$parent/$line" ]] && printf '%s\n' "$line"
     done <<<"$content"
+    # The loop's status is its last test: a .gitignore ending in a non-directory
+    # (e.g. `.DS_Store`) returned 1, which under `set -e -o pipefail` killed
+    # `gh wt add` right after `worktree add --no-checkout`, leaving a worktree
+    # whose empty index shows every file as a staged deletion.
+    return 0
 }
 
 # Link parent dep dirs into the worktree. Never clobbers an existing dst.

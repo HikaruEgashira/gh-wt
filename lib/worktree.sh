@@ -303,23 +303,35 @@ Pass --new to create it from HEAD, set GH_WT_ASSUME_NEW=1 for scripted use, or c
     fi
 
     if [[ "$(resolve_backend)" == "none" ]]; then
-        # --no-checkout returns as soon as the .git pointer is written. Files
-        # stream in via a detached `git reset --hard` that survives the parent
-        # shell (`nohup` + `&`). Dep symlinks are made up front because
-        # they're gitignored and won't race the checkout. `reset --hard HEAD`
-        # is used instead of `checkout` because --no-checkout leaves the index
-        # empty, so checkout-by-pathspec finds nothing to materialise.
+        # Dep symlinks are made before the checkout: they're gitignored and
+        # never collide with tracked paths. `reset --hard HEAD` (not checkout)
+        # because --no-checkout leaves the index empty.
+        #
+        # The checkout is synchronous by default: while an async checkout runs
+        # the index is empty, so `git status` shows every file as a staged
+        # deletion and a caller that commits in that window deletes the repo.
+        # GH_WT_ASYNC_CHECKOUT=1 keeps the old background checkout.
         git -C "$repo" worktree add --no-checkout "$mountpoint" "$branch" \
             || die "git worktree add failed"
-        link_parent_deps "$repo" "$mountpoint"
-        local log="$mountpoint/.gh-wt-checkout.log"
-        nohup git -C "$mountpoint" reset --hard HEAD \
-            </dev/null >"$log" 2>&1 &
-        local pid=$!
-        disown "$pid" 2>/dev/null || true
+        link_parent_deps "$repo" "$mountpoint" || true
+        if [[ "${GH_WT_ASYNC_CHECKOUT:-}" == "1" ]]; then
+            local log="$mountpoint/.gh-wt-checkout.log"
+            nohup git -C "$mountpoint" reset --hard HEAD \
+                </dev/null >"$log" 2>&1 &
+            local pid=$!
+            disown "$pid" 2>/dev/null || true
+            echo "worktree ready: $mountpoint"
+            echo "  branch:    $branch"
+            echo "  checkout:  async (pid=$pid, log=$log) — plain git worktree"
+            return 0
+        fi
+        git -C "$mountpoint" reset -q --hard HEAD \
+            || die "checkout failed in $mountpoint"
+        [[ -z "$(git -C "$mountpoint" status --porcelain --untracked-files=no)" ]] \
+            || die "worktree $mountpoint is not clean after checkout"
         echo "worktree ready: $mountpoint"
         echo "  branch:    $branch"
-        echo "  checkout:  async (pid=$pid, log=$log) — plain git worktree"
+        echo "  checkout:  done — plain git worktree"
         return 0
     fi
 
