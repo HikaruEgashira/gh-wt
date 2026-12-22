@@ -27,10 +27,9 @@ Usage:
 
 Selection (for the last two forms and `gh wt remove`):
   --at <branch|path>         Bypass fzf — resolve <wt> against the registered
-                             worktree list. Required in non-interactive runs.
+                             worktree list. Without a target, selection uses fzf.
   GH_WT_NONINTERACTIVE=1     Refuse to spawn fzf; print candidates + exit 2.
-                             fzf still short-circuits when there's only one
-                             worktree even without these (--select-1).
+                             Otherwise fzf selects a sole match (--select-1).
 EOF
 }
 

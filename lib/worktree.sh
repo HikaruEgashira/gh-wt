@@ -398,10 +398,7 @@ select_session() {
     fzf --prompt="$prompt" --select-1 --exit-0 <<<"$list"
 }
 
-# Bail with a helpful error when select_session cannot prompt — set when
-# stdin is not a TTY (CI, nohup, agent-driven shells like Claude Code)
-# or the user has explicitly opted out via GH_WT_NONINTERACTIVE=1. Prints
-# the candidate list so the caller can re-invoke with --at <branch|path>.
+# When GH_WT_NONINTERACTIVE=1 disables fzf, list candidates for --at.
 _require_interactive_or_die() {
     local repo="$1"
     if [[ "${GH_WT_NONINTERACTIVE:-}" == "1" ]]; then
