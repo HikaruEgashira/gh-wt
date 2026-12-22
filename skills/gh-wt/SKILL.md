@@ -16,7 +16,10 @@ and retry.
 ## Commands
 
 ```
-gh wt add <branch> [path]   Create a worktree (creates or tracks <branch>)
+gh wt add <branch> [path]   Create a worktree for a local or origin/<branch>
+gh wt add --new <branch> [path]
+                            Same, but create <branch> from HEAD if it exists
+                            nowhere (refused without --new when not on a TTY)
 gh wt list                  List worktrees
 gh wt remove [target]       Remove a worktree; target = path or branch name
 gh wt gc                    Delete unreferenced cache entries
@@ -42,7 +45,8 @@ Mnemonic: `--` means "into"; no `--` means "with path".
 
 | User says                               | Command                       |
 | --------------------------------------- | ----------------------------- |
-| "new worktree for `<branch>`"           | `gh wt add <branch>`          |
+| "worktree for existing `<branch>`"      | `gh wt add <branch>`          |
+| "worktree on a new branch `<branch>`"   | `gh wt add --new <branch>`    |
 | "run claude / my agent in a worktree"   | `gh wt -- claude`             |
 | "open `<worktree>` in VS Code / Cursor" | `gh wt code` / `gh wt cursor` |
 | "run tests in a separate worktree"      | `gh wt -- npm test`           |
