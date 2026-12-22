@@ -27,8 +27,10 @@ gh wt -- <cmd> [args...]    cd into selected worktree, then exec <cmd>
 gh wt <cmd> [args...]       Run <cmd> with selected worktree path appended
 ```
 
-When a subcommand needs a worktree and none is given, `fzf` opens for
-selection. `Esc` cancels cleanly (exit 0).
+Use `--at <branch|path>` to select a worktree for a command or `remove`.
+Without a target, `GH_WT_NONINTERACTIVE=1` lists candidates and exits 2.
+Otherwise `fzf` selects a single candidate automatically or opens a picker
+for multiple candidates. `Esc` cancels cleanly (exit 0).
 
 ## `--` vs no `--`
 
