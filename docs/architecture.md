@@ -39,11 +39,12 @@ picks what works.
 | ------------ | ------------------------------------ | ------------------ |
 | Linux 5.11+  | OverlayFS mount                      | `mount -t overlay` |
 | macOS (APFS) | `cp -c` clonefile into the worktree  | `clonefile(2)`     |
-| other        | Plain `git worktree add`, no sharing | —                  |
+| other        | Plain Git with dependency symlinks | —                  |
 
-`lib/worktree.sh::cmd_add` branches on the resolved strategy; the three
-paths share the reference-cache build step (`git checkout-index` into a
-disposable index built from the target tree).
+Only OverlayFS and clonefile build a reference cache from the target tree.
+In `lib/worktree.sh::cmd_add`, the `none` backend runs `git worktree add --no-checkout`,
+links dependency directories from the parent checkout and populates the
+worktree with `git reset --hard HEAD` without building a reference.
 
 ### Preflight order
 
@@ -57,7 +58,7 @@ All three backends run the same preflight sequence before touching disk:
    worktree (`git worktree list --porcelain` → `branch refs/heads/<b>`).
 4. Canonicalise the requested mountpoint and reject if it already exists.
 5. Only now create a missing `remote`/`new` branch.
-6. Build the reference cache (cold only) and materialise the worktree.
+6. Build a cold reference if the backend uses one, then materialise the worktree.
 
 Steps 2–4 are intentionally ahead of step 6: a failed run must not leave
 a half-built reference under `<cache>/ref/<tree-sha>/` or a stray branch
@@ -193,7 +194,7 @@ any commit reachable from a live worktree stays alive in the main repo.
 - **Reference immutability**. References are write-once per tree SHA.
   Branches that advance create new references on the next `gh wt add`;
   old references are collected by `gh wt gc` when no worktree pins them.
-- **No dependency cache layer**. Block-level sharing (OverlayFS lower or
-  APFS clone) is the only sharing mechanism. Per-worktree dependency
-  directories are intentional — route heavy build artefacts to scratch
-  via env vars if you care.
+- **Dependency directories**. OverlayFS and APFS share reference data at
+  the block level. The `none` backend uses `lib/deps.sh` to link existing
+  parent directories selected by project manifests or literal ignore entries.
+  Writes through a link also change the parent directory.
