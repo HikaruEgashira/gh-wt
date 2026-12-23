@@ -60,6 +60,6 @@ Mnemonic: `--` means "into"; no `--` means "with path".
 
 - **macOS cross-volume**: the target path and the cache dir must be on
   the same APFS volume, or `clonefile(2)` fails with `apfs clone failed`.
-  Fix by setting `GH_WT_CACHE_DIR=/path/on/same/volume` before
+  Fix by setting `GH_WT_CACHE=/path/on/same/volume` before
   `gh wt add`.
 - `gh wt remove` refuses the main worktree.

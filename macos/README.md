@@ -100,12 +100,6 @@ measures first-touch latency.
 try await NSFileProviderManager.remove(domain)
 ```
 
-Or, when things are broken, nuclear cleanup:
-
-```sh
-sudo rm -rf "~/Library/Application Support/FileProvider"
-```
-
 ## Wiring into gh-wt (deferred)
 
 The planned CLI path is `gh wt add --virtual <branch> [path]`:
