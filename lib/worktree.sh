@@ -269,7 +269,7 @@ Pass --new to create it from HEAD, set GH_WT_ASSUME_NEW=1 for scripted use, or c
 
         # Remember which reference this worktree cloned from so `gc` knows
         # it's still live. Hide the marker from `git status` via the linked
-        # worktree's private info/exclude (scoped to this worktree only).
+        # repository's info/exclude (shared across linked worktrees).
         printf '%s\n' "$ref_path" > "$mountpoint/.gh-wt-ref"
         local wt_gitdir
         wt_gitdir=$(git -C "$mountpoint" rev-parse --git-path info/exclude 2>/dev/null) || wt_gitdir=""

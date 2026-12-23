@@ -125,8 +125,8 @@ Semantics vs OverlayFS:
 - No mount state: removal is a plain `git worktree remove`.
 - The reference it cloned from is recorded in `<worktree>/.gh-wt-ref` so
   `gh wt gc` can tell which references are still pinned. The marker file
-  is added to the worktree's private `info/exclude` so it doesn't show up
-  in `git status`.
+  is added to the path returned by `git rev-parse --git-path info/exclude`.
+  Linked worktrees share this exclude file through the common Git directory.
 - After clonefile, the prebuilt `<tree-sha>.index` sidecar is copied into
   the linked worktree's `index` path (under `.git/worktrees/<sid>/`) so
   `git status` finds a valid stat cache immediately — no post-clonefile

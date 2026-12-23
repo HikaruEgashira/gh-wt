@@ -5,11 +5,10 @@ into `gh wt add` yet.
 
 ## 1. Why
 
-`docs/benchmark.md` §3 establishes the floor of the shell + APFS
-approach: warm `add` cannot go below ~30 s at linux/llvm scale because
-`clonefile(2)` is kernel-bound and must touch every inode + dirent. The
-only way to beat this is to **stop materialising files up front** and
-let the filesystem fault them in on demand.
+[The benchmark](benchmark.md) measured a warm `add` at 19.162 s.
+The cache is populated with `git checkout-index`. A warm APFS clone
+still touches every inode and directory entry. The proposed extension
+would materialise files on demand.
 
 macOS ships that primitive as the **File Provider Extension**
 (`FileProvider.framework`, introduced in macOS 11 for general use,
@@ -181,8 +180,8 @@ MVP plan:
 - Actual signing / notarisation pipeline.
 - CI build of the extension.
 - Integration into `cmd_add` as `--virtual` flag.
-- Benchmarks vs APFS clonefile — the whole point is to replace warm
-  30 s with sub-second, but we need a working build first.
+- Benchmarks vs APFS clonefile — the whole point is to target a sub-second
+  warm add, but we need a working build first.
 
 ## 8. Open questions
 
@@ -199,7 +198,8 @@ MVP plan:
 
 ## 9. Next steps
 
-1. Verify the skeleton builds (blocked: needs Xcode + developer cert).
+1. Build the skeleton with `cd macos && swift build` (Swift 6, macOS 15+).
+   Hosting the extension requires a signed `.appex` inside a host app.
 2. Stand up a test harness that hosts the extension, registers a
    domain, and fetches one file through FPE. Measure first-touch
    latency.
