@@ -125,16 +125,15 @@ Per-iteration averages (RSS / CPU / disk):
 
 ### 4.2 Comparison vs. `benchmark.md` (macOS / APFS, M3)
 
-Same git operation, same target repo, same `N`. The only thing that
-changed is the host:
+The APFS figures below and in §4.3 come from [the benchmark at 4bd00c4](https://github.com/HikaruEgashira/gh-wt/blob/4bd00c43e0c6062b99ee3c26cc8a27f956a22eae/docs/benchmark.md).
+Both runs used the same Git operation, repository and sample size. The hosts and LLVM revisions differed.
 
 | Host                       | mean `git worktree add` (s) | sd | CV |
 | -------------------------- | --------------------------: | -: | -: |
 | Apple M3 / APFS (`benchmark.md` §2.1) | **15.17** | 0.36 | 2.4 % |
 | Claude Code sandbox / 9p (this doc)   | **86.70** | 18.68 | **22 %** |
 
-The sandbox baseline is **~5.7× slower** in mean and **~52× higher** in
-relative variance. The slowdown is dominated by 9p syscall round-trips
+The sandbox mean was **~5.7× slower**. The standard deviation was **~52× higher**. The slowdown is dominated by 9p syscall round-trips
 and the `runsc` syscall interception overhead — `git`'s checkout phase
 fans out to `mkdir` + `open` + `write` + `chmod` per file, and each one
 crosses the `runsc` boundary. The variance growth is consistent with
