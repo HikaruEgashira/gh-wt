@@ -188,7 +188,7 @@ per file per worktree, not per access.
 | --- | --- | --- |
 | FPE RPC lands ≥ 1 ms (above pessimistic band) | Medium | Measure before wiring the CLI. Don't ship `--virtual` until verified. |
 | `git status` perf on FPE domain is unacceptable | Medium–high | Test with `core.checkStat=minimal` (already set by gh-wt) and `core.fsmonitor`. If still bad, add a flag warning users off from full-tree tooling on virtual worktrees. |
-| FPE domain teardown leaves sandbox cruft | Low | `NSFileProviderManager.remove(domain:)` handles it; pair with `sudo rm -rf ~/Library/Application\ Support/FileProvider/*` escape hatch in `gh wt gc`. |
+| FPE domain teardown leaves sandbox cruft | Low | Unregister only the worktree’s test domain with `try await NSFileProviderManager.remove(domain)`. |
 | Xcode / SourceKit-LSP pages the whole tree | High | Document that `--virtual` disables Xcode-style indexing or that it's pay-once. |
 | Distribution complexity (code signing) | High | Users build-from-source with their own cert, or we ship a signed `.pkg` via GitHub Releases once proven. |
 

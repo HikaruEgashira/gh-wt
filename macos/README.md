@@ -25,8 +25,8 @@ macos/
 
 ### Prerequisites
 
-- macOS 13+.
-- Xcode 15+ (for `NSFileProviderReplicatedExtension` symbols). The
+- macOS 15+ (`NSFileProviderDomain.userInfo`).
+- Xcode with Swift 6.0 or newer and the macOS 15 SDK or newer. The
   command-line tools alone are **not** enough — FPE requires the full
   Xcode IDE to produce an `.appex` bundle.
 - An Apple Developer ID code-signing certificate. Self-signed works
@@ -48,16 +48,7 @@ format.
 
 ### Producing an .appex (the real build)
 
-Until an Xcode project is checked in, produce one on the fly via
-SwiftPM:
-
-```sh
-cd macos
-swift package generate-xcodeproj
-open GhWtFileProvider.xcodeproj
-```
-
-Then in Xcode:
+Create a macOS project in Xcode and add `macos/` as a local package dependency.
 
 1. Add a new **macOS Application** target (the host `.app` that
    embeds the FPE) — call it `GhWtFileProviderHost`.

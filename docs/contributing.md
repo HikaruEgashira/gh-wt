@@ -15,7 +15,7 @@ covers *how to build and test* them.
 
 ```bash
 bash -n gh-wt lib/*.sh            # syntax check
-PATH="$PWD:$PATH" gh wt add test-branch
+./gh-wt add --new test-branch
 ```
 
 ## Commit conventions
