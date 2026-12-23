@@ -232,15 +232,12 @@ APFS clonefile until users opt in per-invocation or via config.
 ## 6. Reproducibility
 
 ```sh
-# kernel floor (no Swift, no FPE)
-bash scripts/benchmark/fpe_firsttouch_floor.sh
-
-# Swift-side floor (requires swift 6.0+)
-cd macos && swift build -c release
-./.build/release/FirstTouchBench /tmp/ghwt-fpe-floor/src-16 /tmp/ft-out 1000
-
-# resulting TSV
-cat scripts/benchmark/results/fpe_firsttouch_floor.tsv
+# From the repository root on macOS, with Swift 6 and the script prerequisites.
+floor=$(mktemp -d)
+ROOT="$floor" OUT="$floor/results" bash scripts/benchmark/fpe_firsttouch_floor.sh
+(cd macos && swift build -c release --product FirstTouchBench)
+macos/.build/release/FirstTouchBench "$floor/src-16-1000" "$floor/ft-out" 1000
+cat "$floor/results/fpe_firsttouch_floor.tsv"
 ```
 
 Raw results from the 2026-04-22 run are committed at
