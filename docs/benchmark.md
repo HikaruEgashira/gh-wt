@@ -405,11 +405,16 @@ distinct-tree footprint, ~10 min for paired lifecycle).
 # one-time setup — a shallow clone with enough history for 5 branches.
 # llvm-project is the new canonical target; the linux kernel is rejected
 # by the case-collision guard on case-insensitive APFS.
-mkdir -p /private/tmp/ghwt-bench && cd /private/tmp/ghwt-bench
-git clone --depth=1 --single-branch --branch main \
-  https://github.com/llvm/llvm-project.git llvm-project
-git -C llvm-project fetch --depth=10 origin main
-ln -sfn llvm-project linux  # df_footprint.sh / scaling.sh expect "$ROOT/linux"
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+mkdir -p /private/tmp/ghwt-bench
+(
+  cd /private/tmp/ghwt-bench
+  git clone --depth=1 --single-branch --branch main \
+    https://github.com/llvm/llvm-project.git llvm-project
+  git -C llvm-project fetch --depth=10 origin refs/heads/main
+  ln -sfn llvm-project linux  # df_footprint.sh / scaling.sh expect "$ROOT/linux"
+)
 
 # timed conditions (baseline/cold/warm) + distinct-tree footprint
 bash scripts/benchmark/bench.sh

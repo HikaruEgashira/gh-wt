@@ -29,8 +29,9 @@ disk used (GiB) — k same-tree worktrees of the Linux kernel (1.77 GiB, 93k fil
    0     1   2     5            10            15           20    k (# worktrees)
 ```
 
-At k = 10 worktrees gh-wt uses **~8×** less disk; at k = 20, **~13×**.
-Full methodology and raw data: [`docs/benchmark.md`](./docs/benchmark.md).
+The [historical Linux kernel benchmark](https://github.com/HikaruEgashira/gh-wt/blob/af35cf606c94b7bcb7b03bd3763d69a6071158b2/docs/benchmark.md)
+measured **~8×** less disk at k = 10 and extrapolated **~13×** at k = 20.
+The [current benchmark](./docs/benchmark.md) uses LLVM and reports its measurements separately.
 
 ## Installation
 
