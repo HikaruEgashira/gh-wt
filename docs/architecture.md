@@ -194,7 +194,7 @@ any commit reachable from a live worktree stays alive in the main repo.
 - **Reference immutability**. References are write-once per tree SHA.
   Branches that advance create new references on the next `gh wt add`;
   old references are collected by `gh wt gc` when no worktree pins them.
-- **No dependency cache layer**. Block-level sharing (OverlayFS lower or
-  APFS clone) is the only sharing mechanism. Per-worktree dependency
-  directories are intentional — route heavy build artefacts to scratch
-  via env vars if you care.
+- **Dependency directories**. OverlayFS and APFS share reference data at
+  the block level. The `none` backend uses `lib/deps.sh` to link existing
+  parent directories selected by project manifests or literal ignore entries.
+  Writes through a link also change the parent directory.
