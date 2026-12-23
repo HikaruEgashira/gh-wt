@@ -161,9 +161,8 @@ For an open-source CLI this is awkward:
 
 MVP plan:
 
-1. Scaffold Swift Package (this commit): library target plus an
-   `.app`-wrapping Xcode project generated via SwiftPM's `generate-xcodeproj`
-   (deprecated but the simplest path pre-Xcode-integration).
+1. Use the Swift 6.0 package in `macos/` as a local dependency of the
+   Xcode host app and its File Provider Extension target.
 2. Local testing: use a self-signed dev cert + `sudo spctl`
    disable-assessment to sideload during development.
 3. Distribution: either ship as a signed `.pkg` via GitHub Releases
@@ -195,9 +194,8 @@ MVP plan:
   `remove(domain:)`, O(1) teardown). Global domain would complicate gc.
 - **Interaction with Xcode's SourceKit-LSP indexing.** Indexing might
   page the whole tree at a time; worth measuring on llvm-project.
-- **macOS version floor.** `NSFileProviderReplicatedExtension` is
-  macOS 11+ user-space API; declared entitlements for unmanaged domains
-  require macOS 13+. Target: macOS 13+.
+- **macOS version floor.** `macos/Package.swift` targets macOS 15+ for
+  `NSFileProviderDomain.userInfo`.
 
 ## 9. Next steps
 
