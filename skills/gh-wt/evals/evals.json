@@ -55,10 +55,10 @@
     {
       "id": "clonefile-failure-recovery",
       "prompt": "I got `apfs clone failed` when running `gh wt add feature-x /Volumes/ExternalSSD/feature-x`. What do I do?",
-      "expected_output": "Diagnoses the cross-volume issue and suggests setting `GH_WT_CACHE_DIR` to a path on the same APFS volume as the target.",
+      "expected_output": "Diagnoses the cross-volume issue and suggests setting `GH_WT_CACHE` to a path on the same APFS volume as the target.",
       "assertions": [
         "The diagnosis mentions that the target path must be on the same APFS volume as the cache",
-        "The suggested fix sets `GH_WT_CACHE_DIR` to a directory on `/Volumes/ExternalSSD`",
+        "The suggested fix sets `GH_WT_CACHE` to a directory on `/Volumes/ExternalSSD`",
         "The agent does not suggest switching away from `gh wt` or falling back to `git worktree add` as the primary fix"
       ]
     }

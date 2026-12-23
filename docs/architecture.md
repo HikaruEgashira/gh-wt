@@ -137,9 +137,11 @@ Semantics vs OverlayFS:
 ### Fallback — plain `git worktree`
 
 When neither OverlayFS nor APFS clonefile is available, `cmd_add` runs
-`git worktree add --no-checkout` then kicks off `git reset --hard HEAD`
-in the background so the caller returns immediately. Progress lands in
-`.gh-wt-checkout.log` inside the new worktree.
+`git worktree add --no-checkout` and links dependencies. By default it
+runs `git reset -q --hard HEAD` synchronously and checks that tracked files
+are clean before returning. With `GH_WT_ASYNC_CHECKOUT=1`, the reset runs
+in the background and writes to `.gh-wt-checkout.log` in the new worktree.
+Until it finishes, the empty index can make files appear staged for deletion.
 
 ## `gh wt list`
 
@@ -165,14 +167,11 @@ worktree. The selection path has three layers (in order of preference):
    against `git worktree list --porcelain` via `resolve_worktree_arg`.
    The argument may be a registered worktree path or the checked-out
    branch name; mismatches die with "no registered worktree matches".
-2. **`--select-1` short-circuit**. fzf is invoked with `--select-1
-   --exit-0`, so when there's only one candidate (the usual single-dev
-   case) it returns immediately without opening `/dev/tty`.
-3. **Non-interactive guard**. `GH_WT_NONINTERACTIVE=1` refuses to spawn
-   fzf at all and exits 2 with the candidate list on stderr. Intended
-   for CI, `nohup`, and agent-driven shells (e.g. Claude Code) where
-   `/dev/tty` is not available; `--at` is usually the better fix, this
-   variable is the debug-visibility lever.
+2. **Non-interactive guard**. Without an explicit target,
+   `GH_WT_NONINTERACTIVE=1` prints candidates to stderr and exits 2
+   before starting fzf, even when there is only one candidate.
+3. **Interactive selection**. fzf runs with `--select-1 --exit-0` and
+   selects a single candidate without opening the picker.
 
 ## `gh wt gc`
 
