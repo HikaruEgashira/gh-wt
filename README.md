@@ -7,7 +7,7 @@
 🔹<a href="https://github.com/HikaruEgashira/gh-wt/issues">Request Feature</a>
 </h3>
 
-Fast and Ligtweight CoW-backed git worktree sessions . Linux uses OverlayFS,
+Fast and lightweight CoW-backed Git worktree sessions. Linux uses OverlayFS,
 macOS uses APFS clonefile(2).
 
 ```
