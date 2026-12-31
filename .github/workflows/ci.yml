@@ -50,3 +50,21 @@ jobs:
           shopt -s nullglob
           shellcheck --version
           shellcheck -S warning gh-wt lib/*.sh
+      - name: Smoke test worktree creation
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          cli="$PWD/gh-wt"
+          fixture=$(mktemp -d)
+          git init -q -b main "$fixture/repo"
+          cd "$fixture/repo"
+          echo tracked > sample
+          git add sample
+          git -c user.name=CI -c user.email=ci@example.invalid -c commit.gpgsign=false commit -qm initial
+          # Exercise the portable backend without privileged mounts.
+          export GH_WT_RESOLVED_BACKEND=none
+          "$cli" add --new test-branch "$fixture/worktree"
+          test "$(git -C "$fixture/worktree" branch --show-current)" = test-branch
+          cmp sample "$fixture/worktree/sample"
+          test -z "$(git -C "$fixture/worktree" status --porcelain)"
+          test "$(git branch --show-current)" = main
